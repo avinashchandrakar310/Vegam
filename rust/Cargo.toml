@@ -1,0 +1,21 @@
+[package]
+name = "rust_lib_fast_copy_app"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+anyhow = "1.0.105"
+flutter_rust_bridge = "=2.13.0"
+if-addrs = "0.16.0"
+mdns-sd = "0.23.1"
+quinn = "0.11.12"
+rcgen = "0.14.12"
+rustls = "0.23.49"
+socket2 = "0.6.7"
+tokio = { version = "1.55.0", features = ["full"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

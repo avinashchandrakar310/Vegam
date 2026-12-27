@@ -1,0 +1,22 @@
+PODS:
+  - FlutterMacOS (1.0.0)
+  - rust_lib_fast_copy_app (0.0.1):
+    - FlutterMacOS
+
+DEPENDENCIES:
+  - FlutterMacOS (from `Flutter/ephemeral`)
+  - rust_lib_fast_copy_app (from `Flutter/ephemeral/.symlinks/plugins/rust_lib_fast_copy_app/macos`)
+
+EXTERNAL SOURCES:
+  FlutterMacOS:
+    :path: Flutter/ephemeral
+  rust_lib_fast_copy_app:
+    :path: Flutter/ephemeral/.symlinks/plugins/rust_lib_fast_copy_app/macos
+
+SPEC CHECKSUMS:
+  FlutterMacOS: c232990155153907050900a2e175c7773903ba4e
+  rust_lib_fast_copy_app: 9f31d6f4f19c4754c6f4cf769f894e8847b95a0d
+
+PODFILE CHECKSUM: 1e95c36afbfd1cb6423ceca4de7a8e1b256fb6ac
+
+COCOAPODS: 1.17.0

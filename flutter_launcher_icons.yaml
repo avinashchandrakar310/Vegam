@@ -1,0 +1,9 @@
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/vegam_icon.png"
+  adaptive_icon_background: "#080C10"
+  adaptive_icon_foreground: "assets/icon/vegam_icon.png"
+  macos:
+    generate: true
+    image_path: "assets/icon/vegam_icon.png"
