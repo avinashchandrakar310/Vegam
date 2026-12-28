@@ -391,7 +391,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
   
   Future<void> _checkForUpdates({bool silent = false}) async {
     try {
-      final apiUrl = Uri.https('github.com', '/repos/avinashchandrakar310/Vegam/releases/latest');
+      final apiUrl = Uri.https(\github.com', '/repos/avinashchandrakar310/Vegam/releases/latest');
       final res = await http.get(apiUrl, headers: {'Accept': 'application/vnd.github+json'}).timeout(const Duration(seconds: 6));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
