@@ -391,7 +391,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
   
   Future<void> _checkForUpdates({bool silent = false}) async {
     try {
-      final apiUrl = Uri.parse('https://api.github.comavinashchandrakar310/Vegam/releases/latest');
+      final apiUrl = Uri.https(\github.com', '/repos/avinashchandrakar310/Vegam/releases/latest');
       final res = await http.get(apiUrl, headers: {'Accept': 'application/vnd.github+json'}).timeout(const Duration(seconds: 6));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
@@ -399,7 +399,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
         if (latestTag.isNotEmpty && latestTag != 'v1.1.0') {
           if (!mounted) return;
           final fileName = Platform.isAndroid ? 'Vegam.apk' : 'Vegam.dmg';
-          final dlUrl = Uri.parse('https://github.comavinashchandrakar310/Vegam/releases/download/$latestTag/$fileName');
+          final dlUrl = Uri.https('github.com', '/avinashchandrakar310/Vegam/releases/download/$latestTag/$fileName');
           showDialog(
             context: context,
             builder: (ctx) => AlertDialog(
@@ -437,7 +437,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
   }
 
   Future<void> _openBugReport() async {
-    final issueUrl = Uri.parse('https://github.com + 'avinashchandrakar310/Vegam/issues/new?title=Bug+Report+(v1.1.0)');
+    final issueUrl = Uri.https('github.com', '/avinashchandrakar310/Vegam/issues/new', {'title': 'Bug Report (v1.1.0)'});
     await launcher.launchUrl(issueUrl, mode: launcher.LaunchMode.externalApplication);
   }
 
