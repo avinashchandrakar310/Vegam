@@ -5,13 +5,13 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-import 'package:fast_copy_app/src/rust/api/simple.dart';
-import 'package:fast_copy_app/src/rust/frb_generated.dart';
+import 'package:Vegam/src/rust/api/simple.dart';
+import 'package:Vegam/src/rust/frb_generated.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await RustLib.init();
-  runApp(const FastCopyApp());
+  runApp(const VegamApp());
 }
 
 enum AppThemeOption { system, light, dark, amoled }
@@ -32,13 +32,13 @@ class HistoryEntry {
   HistoryEntry({required this.title, required this.folder, required this.meta, required this.isSent});
 }
 
-class FastCopyApp extends StatefulWidget {
-  const FastCopyApp({super.key});
+class VegamApp extends StatefulWidget {
+  const VegamApp({super.key});
   @override
-  State<FastCopyApp> createState() => _FastCopyAppState();
+  State<VegamApp> createState() => _VegamAppState();
 }
 
-class _FastCopyAppState extends State<FastCopyApp> {
+class _VegamAppState extends State<VegamApp> {
   AppThemeOption _themeOption = AppThemeOption.amoled;
 
   ThemeMode get _themeMode {
@@ -88,7 +88,7 @@ class _FastCopyAppState extends State<FastCopyApp> {
           titleLarge: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
         ),
       ),
-      home: FastCopyMainShell(
+      home: VegamMainShell(
         themeOption: _themeOption,
         onThemeChanged: (opt) => setState(() => _themeOption = opt),
       ),
@@ -96,15 +96,15 @@ class _FastCopyAppState extends State<FastCopyApp> {
   }
 }
 
-class FastCopyMainShell extends StatefulWidget {
+class VegamMainShell extends StatefulWidget {
   final AppThemeOption themeOption;
   final ValueChanged<AppThemeOption> onThemeChanged;
-  const FastCopyMainShell({super.key, required this.themeOption, required this.onThemeChanged});
+  const VegamMainShell({super.key, required this.themeOption, required this.onThemeChanged});
   @override
-  State<FastCopyMainShell> createState() => _FastCopyMainShellState();
+  State<VegamMainShell> createState() => _VegamMainShellState();
 }
 
-class _FastCopyMainShellState extends State<FastCopyMainShell> {
+class _VegamMainShellState extends State<VegamMainShell> {
   int _tabIndex = 0;
   String _myIp = '...';
   String _baseSaveFolder = '';
@@ -190,9 +190,9 @@ class _FastCopyMainShellState extends State<FastCopyMainShell> {
     final lower = fileName.toLowerCase();
     String sub = '';
     if (lower.endsWith('.mp4') || lower.endsWith('.mkv') || lower.endsWith('.mov') || lower.endsWith('.jpg') || lower.endsWith('.png')) {
-      sub = 'FastCopy_Media';
+      sub = 'Vegam_Media';
     } else if (lower.endsWith('.pdf') || lower.endsWith('.doc') || lower.endsWith('.docx') || lower.endsWith('.txt')) {
-      sub = 'FastCopy_Docs';
+      sub = 'Vegam_Docs';
     }
     if (sub.isEmpty) return _baseSaveFolder;
     final targetDir = Directory('$_baseSaveFolder/$sub');
