@@ -5,8 +5,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-import 'package:Vegam/src/rust/api/simple.dart';
-import 'package:Vegam/src/rust/frb_generated.dart';
+import 'package:fast_copy_app/src/rust/api/simple.dart';
+import 'package:fast_copy_app/src/rust/frb_generated.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
