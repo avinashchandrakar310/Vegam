@@ -316,9 +316,9 @@ pub fn start_presence_beacon(device_name: String, device_type: String) -> Result
 pub fn scan_devices(_timeout_secs: u64) -> Result<Vec<DiscoveredDevice>> {
     let cur_ip = get_my_local_ip().unwrap_or_default();
     let my_name = if cfg!(target_os = "macos") {
-        "Avinash MacBook Air"
+        "MacBook"
     } else {
-        "Samsung Galaxy"
+        "Android Device"
     };
     let my_type = if cfg!(target_os = "macos") {
         "macOS"
@@ -387,8 +387,10 @@ pub fn scan_devices(_timeout_secs: u64) -> Result<Vec<DiscoveredDevice>> {
 
 fn tune_tcp_socket(stream: &TcpStream) {
     let _ = stream.set_nodelay(true);
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(12)));
-    let _ = stream.set_write_timeout(Some(Duration::from_secs(12)));
+    let sock_ka = socket2::SockRef::from(stream);
+    let _ = sock_ka.set_keepalive(true);
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(60)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(60)));
     let sock_ref = socket2::SockRef::from(stream);
     let _ = sock_ref.set_recv_buffer_size(16 * 1024 * 1024);
     let _ = sock_ref.set_send_buffer_size(16 * 1024 * 1024);

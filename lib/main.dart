@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart' as launcher;
@@ -6,6 +7,7 @@ import 'dart:io';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:fast_copy_app/src/rust/api/simple.dart';
@@ -112,7 +114,9 @@ class _VegamMainShellState extends State<VegamMainShell> {
   int _tabIndex = 0;
   String _myIp = '...';
   String _baseSaveFolder = '';
-  String _deviceName = Platform.isMacOS ? 'Avinash MacBook Air' : 'Samsung Galaxy';
+  String _deviceName = Platform.isMacOS ? Platform.localHostname.replaceAll('.local', '').replaceAll('-', ' ') : 'Android Device';
+  static const _native = MethodChannel('vegam/native');
+  Process? _caff;
   bool _smartAutoSort = true;
   bool _isDragging = false;
   String _toastMessage = '';
@@ -148,7 +152,28 @@ class _VegamMainShellState extends State<VegamMainShell> {
     super.dispose();
   }
 
-  String _cleanError(Object e) => e.toString().split('\n').first.replaceAll('AnyhowException(', '').replaceAll(')', '').trim();
+  String _cleanError(Object e) {
+    final raw = e.toString().split('\n').first.replaceAll('AnyhowException(', '').replaceAll(')', '').trim();
+    if (raw.contains('Broken pipe') || raw.contains('os error 32') || raw.contains('Connection reset') || raw.contains('early eof')) {
+      return 'Connection lost mid-transfer — keep both devices on same Wi-Fi/Hotspot';
+    }
+    return raw;
+  }
+
+  Future<void> _setKeepAlive(bool active) async {
+    try {
+      if (Platform.isAndroid) {
+        await _native.invokeMethod(active ? 'startKeepAlive' : 'stopKeepAlive');
+      } else if (Platform.isMacOS) {
+        if (active) {
+          _caff ??= await Process.start('caffeinate', ['-i', '-s']);
+        } else {
+          _caff?.kill();
+          _caff = null;
+        }
+      }
+    } catch (_) {}
+  }
 
   Future<void> _initSystem() async {
     final dir = Platform.isAndroid ? Directory('/storage/emulated/0/Download') : await getDownloadsDirectory();
@@ -156,7 +181,15 @@ class _VegamMainShellState extends State<VegamMainShell> {
     if (mounted) setState(() => _baseSaveFolder = resolved);
 
     try {
-      final ip = await startPresenceBeacon(deviceName: _deviceName, deviceType: _deviceType);
+      if (Platform.isAndroid) {
+      try {
+        final realName = await _native.invokeMethod<String>('getDeviceName');
+        if (realName != null && realName.trim().isNotEmpty && mounted) {
+          setState(() => _deviceName = realName.trim());
+        }
+      } catch (_) {}
+    }
+    final ip = await startPresenceBeacon(deviceName: _deviceName, deviceType: _deviceType);
       if (mounted) setState(() => _myIp = ip);
     } catch (_) {
       if (mounted) setState(() => _myIp = 'Offline');
@@ -216,7 +249,9 @@ class _VegamMainShellState extends State<VegamMainShell> {
         continue;
       }
       try {
+        await _setKeepAlive(true);
         final res = await receiveSingleFile(saveDir: _baseSaveFolder);
+        await _setKeepAlive(false);
         if (!mounted) break;
         final savedIn = await _routeReceivedFile(res.fileName);
         final mb = (res.bytesTransferred.toDouble() / (1024 * 1024)).toStringAsFixed(2);
@@ -229,6 +264,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
           _history.insert(0, HistoryEntry(title: res.fileName, folder: savedIn, meta: '$mb MB • $spd MB/s', isSent: false));
         });
       } catch (_) {
+        await _setKeepAlive(false);
         if (mounted) setState(() => _isReceivingNow = false);
         await Future.delayed(const Duration(milliseconds: 400));
       }
@@ -351,18 +387,30 @@ class _VegamMainShellState extends State<VegamMainShell> {
       if (_queue.isEmpty) return;
     }
     await WakelockPlus.enable();
+    await _setKeepAlive(true);
     setState(() { _isTransferring = true; _isPaused = false; _isError = false; _livePercent = 0.0; });
     final items = List<QueuedItem>.from(_queue);
     try {
       for (int i = 0; i < items.length; i++) {
         final item = items[i];
         setState(() => _toastMessage = 'Sending (${i + 1}/${items.length}) "${item.name}" to $targetName...');
-        final res = await sendFile(targetIp: targetIp, filePath: item.path);
+        TransferResult? res;
+        for (int attempt = 1; attempt <= 2; attempt++) {
+          try {
+            res = await sendFile(targetIp: targetIp, filePath: item.path);
+            break;
+          } catch (err) {
+            if (attempt == 2) rethrow;
+            setState(() => _toastMessage = 'Reconnecting (${i + 1}/${items.length}) "${item.name}"...');
+            await Future.delayed(const Duration(seconds: 2));
+          }
+        }
+        res!;
         final mb = (res.bytesTransferred.toDouble() / (1024 * 1024)).toStringAsFixed(2);
         final spd = res.speedMbps.toStringAsFixed(1);
         setState(() {
           _isError = false;
-          _toastMessage = 'Sent "${res.fileName}" ($mb MB) • $spd MB/s';
+          _toastMessage = 'Sent "${res!.fileName}" ($mb MB) • $spd MB/s';
           _history.insert(0, HistoryEntry(title: res.fileName, folder: 'Sent to $targetName', meta: '$mb MB • $spd MB/s', isSent: true));
         });
       }
@@ -370,6 +418,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
     } catch (e) {
       setState(() { _isError = true; _toastMessage = _cleanError(e); });
     } finally {
+      await _setKeepAlive(false);
       await WakelockPlus.disable();
       if (mounted) setState(() { _isTransferring = false; _isPaused = false; });
     }
@@ -391,12 +440,12 @@ class _VegamMainShellState extends State<VegamMainShell> {
   
   Future<void> _checkForUpdates({bool silent = false}) async {
     try {
-      final apiUrl = Uri.https('api.' + 'github.com', '/repos/avinashchandrakar310/Vegam/releases/latest');
+      final apiUrl = Uri.https('github.com', '/repos/avinashchandrakar310/Vegam/releases/latest');
       final res = await http.get(apiUrl, headers: {'Accept': 'application/vnd.github+json'}).timeout(const Duration(seconds: 6));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         final latestTag = (data['tag_name'] ?? '').toString();
-        if (latestTag.isNotEmpty && latestTag != 'v1.2.0') {
+        if (latestTag.isNotEmpty && latestTag != 'v1.3.0') {
           if (!mounted) return;
           final fileName = Platform.isAndroid ? 'Vegam.apk' : 'Vegam.dmg';
           final dlUrl = Uri.https('github.com', '/avinashchandrakar310/Vegam/releases/download/$latestTag/$fileName');
@@ -404,7 +453,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
             context: context,
             builder: (ctx) => AlertDialog(
               title: Text('⚡ Update Available ($latestTag)'),
-              content: Text('A newer version of Vegam ($latestTag) is ready. You are on v1.2.0.'),
+              content: Text('A newer version of Vegam ($latestTag) is ready. You are on v1.3.0.'),
               actions: [
                 TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Later')),
                 FilledButton.icon(
@@ -423,7 +472,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
             context: context,
             builder: (ctx) => AlertDialog(
               title: const Text('✅ Up to Date'),
-              content: const Text('You are running the latest version of Vegam (v1.2.0).'),
+              content: const Text('You are running the latest version of Vegam (v1.3.0).'),
               actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
             ),
           );
@@ -437,7 +486,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
   }
 
   Future<void> _openBugReport() async {
-    final issueUrl = Uri.https('github.com', '/avinashchandrakar310/Vegam/issues/new', {'title': 'Bug Report (v1.2.0)'});
+    final issueUrl = Uri.https('github.com', '/avinashchandrakar310/Vegam/issues/new', {'title': 'Bug Report (v1.3.0)'});
     await launcher.launchUrl(issueUrl, mode: launcher.LaunchMode.externalApplication);
   }
 
@@ -496,7 +545,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
               child: IgnorePointer(
                 child: Container(
                   margin: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(color: Colors.teal.withOpacity(0.22), borderRadius: BorderRadius.circular(24), border: Border.all(color: Colors.teal, width: 3)),
+                  decoration: BoxDecoration(color: Colors.teal.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(24), border: Border.all(color: Colors.teal, width: 3)),
                   child: const Center(child: Text('Drop Files or Folders Here', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
                 ),
               ),
@@ -523,7 +572,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
               const SizedBox(height: 24),
               if (_isReceivingNow) ...[
                 Card(
-                  color: Colors.teal.withOpacity(0.14),
+                  color: Colors.teal.withValues(alpha: 0.14),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
@@ -560,7 +609,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
                 ),
                 const SizedBox(height: 16),
               ] else if (_toastMessage.isNotEmpty) ...[
-                Card(child: ListTile(leading: const Icon(Icons.check_circle_rounded, color: Colors.teal), title: Text(_toastMessage, style: const TextStyle(fontSize: 13)))),
+                Card(color: _isError ? Colors.red.withValues(alpha: 0.15) : null, child: ListTile(leading: Icon(_isError ? Icons.error_outline_rounded : Icons.check_circle_rounded, color: _isError ? Colors.redAccent : Colors.teal), title: Text(_toastMessage, style: TextStyle(fontSize: 13, color: _isError ? Colors.redAccent : null)))),
                 const SizedBox(height: 16),
               ],
               Card(
@@ -636,7 +685,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
           if (_isTransferring || _toastMessage.isNotEmpty) ...[
             const SizedBox(height: 12),
             Card(
-              color: _isError ? Colors.red.withOpacity(0.15) : null,
+              color: _isError ? Colors.red.withValues(alpha: 0.15) : null,
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(
@@ -736,7 +785,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
                       return Card(
                         margin: const EdgeInsets.only(bottom: 10),
                         child: ListTile(
-                          leading: CircleAvatar(backgroundColor: Colors.teal.withOpacity(0.15), child: Icon(h.isSent ? Icons.north_east : Icons.south_west, color: Colors.teal)),
+                          leading: CircleAvatar(backgroundColor: Colors.teal.withValues(alpha: 0.15), child: Icon(h.isSent ? Icons.north_east : Icons.south_west, color: Colors.teal)),
                           title: Text(h.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                           subtitle: Text('${h.folder}\n${h.meta}'),
                           isThreeLine: true,
@@ -808,7 +857,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
               ListTile(
             leading: const Icon(Icons.system_update_rounded, color: Colors.teal),
             title: const Text('Check for Updates'),
-            subtitle: const Text('Current version: v1.2.0'),
+            subtitle: const Text('Current version: v1.3.0'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _checkForUpdates(silent: false),
           ),
@@ -842,7 +891,7 @@ class _MinimalTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(color: Colors.teal.withOpacity(0.12), borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: Colors.teal.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(16)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [Icon(icon, size: 24, color: Colors.teal), const SizedBox(height: 6), Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700))],
