@@ -1,6 +1,6 @@
 # ⚡ Vegam — Ultra-Fast Offline Local File Transfer
 
-**Vegam** (वेगम् — *At High Velocity*) is a free, zero-ad, offline-first cross-platform file transfer app built with **Rust** and **Flutter** for **Android** and **macOS**.
+**Vegam** (वेगम् — *At High Velocity*) is a free, zero-ad, offline-first cross-platform file transfer app for **Android** and **macOS**.
 
 ### ✨ Highlights
 - **80–100+ MB/s Wireless Speed:** Kernel-tuned sequential TCP engine with 16MB buffers.
