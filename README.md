@@ -9,7 +9,7 @@
 - **Smart Auto-Sort Folders:** Automatically sorts received Media, Docs, and Downloads.
 - **Desktop Drag & Drop + AMOLED Dark UI:** Drop files or entire folders directly into the window.
 
-### 📥 Download v1.1.0
+### 📥 Download v1.2.0
 - **Android (Universal APK):** Download `Vegam.apk` from [Releases](../../releases)
 - **macOS (Apple Silicon & Intel):** Download `Vegam.dmg` from [Releases](../../releases)
 
