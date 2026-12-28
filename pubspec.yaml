@@ -42,6 +42,8 @@ dependencies:
   path_provider: ^2.1.7
   wakelock_plus: ^1.8.2
   desktop_drop: ^0.8.0
+  http: ^1.7.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

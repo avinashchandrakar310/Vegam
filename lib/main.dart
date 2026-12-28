@@ -51,51 +51,6 @@ class _VegamAppState extends State<VegamApp> {
   }
 
   
-  Future<void> _checkForUpdates({bool silent = false}) async {
-    try {
-      final apiUrl = Uri.parse('https://github.com' + 'avinashchandrakar310/Vegam/releases/latest');
-      final res = await http.get(apiUrl, headers: {'Accept': 'application/vnd.github+json'}).timeout(const Duration(seconds: 6));
-      if (res.statusCode == 200) {
-        final data = jsonDecode(res.body);
-        final latestTag = (data['tag_name'] ?? '').toString();
-        if (latestTag.isNotEmpty && latestTag != 'v1.1.0') {
-          if (!mounted) return;
-          final fileName = Platform.isAndroid ? 'Vegam.apk' : 'Vegam.dmg';
-          final dlUrl = Uri.parse('https://github.com/' + 'avinashchandrakar310/Vegam/releases/download/\$latestTag/\$fileName');
-          showDialog(
-            context: context,
-            builder: (ctx) => AlertDialog(
-              title: Text('⚡ Update Available (\$latestTag)'),
-              content: Text('A newer version of Vegam (\$latestTag) is ready. You are on v1.1.0.'),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Later')),
-                FilledButton.icon(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    launcher.launchUrl(dlUrl, mode: launcher.LaunchMode.externalApplication);
-                  },
-                  icon: const Icon(Icons.download_rounded),
-                  label: const Text('Update Now'),
-                ),
-              ],
-            ),
-          );
-        } else if (!silent && mounted) {
-          setState(() => _toastMessage = 'You are on the latest version (v1.1.0)');
-        }
-      }
-    } catch (_) {
-      if (!silent && mounted) {
-        setState(() => _toastMessage = 'Offline — could not check updates');
-      }
-    }
-  }
-
-  Future<void> _openBugReport() async {
-    final issueUrl = Uri.parse('https://github.com/' + 'avinashchandrakar310/Vegam/issues/new?title=Bug+Report+(v1.1.0)&body=Device:+\${Platform.operatingSystem}%0ADescribe+the+issue:');
-    await launcher.launchUrl(issueUrl, mode: launcher.LaunchMode.externalApplication);
-  }
-
   @override
   Widget build(BuildContext context) {
     final isAmoled = _themeOption == AppThemeOption.amoled;
@@ -431,6 +386,52 @@ class _VegamMainShellState extends State<VegamMainShell> {
     if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
     if (bytes < 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
     return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+  }
+
+  
+  Future<void> _checkForUpdates({bool silent = false}) async {
+    try {
+      final apiUrl = Uri.parse('https://github.com' + 'avinashchandrakar310/Vegam/releases/latest');
+      final res = await http.get(apiUrl, headers: {'Accept': 'application/vnd.github+json'}).timeout(const Duration(seconds: 6));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        final latestTag = (data['tag_name'] ?? '').toString();
+        if (latestTag.isNotEmpty && latestTag != 'v1.1.0') {
+          if (!mounted) return;
+          final fileName = Platform.isAndroid ? 'Vegam.apk' : 'Vegam.dmg';
+          final dlUrl = Uri.parse('https://github.com/' + 'avinashchandrakar310/Vegam/releases/download/$latestTag/$fileName');
+          showDialog(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: Text('⚡ Update Available ($latestTag)'),
+              content: Text('A newer version of Vegam ($latestTag) is ready. You are on v1.1.0.'),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Later')),
+                FilledButton.icon(
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    launcher.launchUrl(dlUrl, mode: launcher.LaunchMode.externalApplication);
+                  },
+                  icon: const Icon(Icons.download_rounded),
+                  label: const Text('Update Now'),
+                ),
+              ],
+            ),
+          );
+        } else if (!silent && mounted) {
+          setState(() => _toastMessage = 'You are on the latest version (v1.1.0)');
+        }
+      }
+    } catch (_) {
+      if (!silent && mounted) {
+        setState(() => _toastMessage = 'Offline — could not check updates');
+      }
+    }
+  }
+
+  Future<void> _openBugReport() async {
+    final issueUrl = Uri.parse('https://github.com/' + 'avinashchandrakar310/Vegam/issues/new?title=Bug+Report+(v1.1.0)&body=Device:+${Platform.operatingSystem}%0ADescribe+the+issue:');
+    await launcher.launchUrl(issueUrl, mode: launcher.LaunchMode.externalApplication);
   }
 
   @override
