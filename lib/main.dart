@@ -437,7 +437,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
   }
 
   Future<void> _openBugReport() async {
-    final issueUrl = Uri.parse('https://github.com/avinashchandrakar310/Vegam/issues/new?title=Bug+Report+(v1.1.0)&body=Device:+${Platform.operatingSystem}%0ADescribe+the+issue:')&body=Device:+${Platform.operatingSystem}%0ADescribe+the+issue:');
+    final issueUrl = Uri.parse('https://github.com + 'avinashchandrakar310/Vegam/issues/new?title=Bug+Report+(v1.1.0)');
     await launcher.launchUrl(issueUrl, mode: launcher.LaunchMode.externalApplication);
   }
 
