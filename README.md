@@ -1,17 +1,20 @@
-# ⚡ Vegam — Ultra-Fast Offline Local File Transfer
+# Vegam — Ultra-Fast Offline Local File Transfer
 
-**Vegam** (वेगम् — *At High Velocity*) is a free, zero-ad, offline-first cross-platform file transfer app for **Android** and **macOS**.
+Zero-ad, open-source offline file transfer app for **Android** and **macOS** built with **Rust** and **Flutter**.
 
-### ✨ Highlights
-- **80–100+ MB/s Wireless Speed:** Kernel-tuned sequential TCP engine with 16MB buffers.
-- **Live Incoming Telemetry:** Real-time incoming file name, live `MB/s` speed, and progress bar.
-- **0.01s Instant Cancel & Atomic Safety:** Cancel anytime from either sender or receiver; incomplete files are never left behind.
-- **Smart Auto-Sort Folders:** Automatically sorts received Media, Docs, and Downloads.
-- **Desktop Drag & Drop + AMOLED Dark UI:** Drop files or entire folders directly into the window.
+## Key Features
+- **4-Stream Parallel Rust TCP Engine:** Saturates local Wi-Fi hardware (80–100+ MB/s on Mac/Wi-Fi 6, 30–45 MB/s on mobile hotspots).
+- **Zero-Drop Background Transfers:** Android Foreground Service (WakeLock + WifiLock) & macOS caffeinate keep transfers running when minimized or screen-off.
+- **Auto LAN Discovery & Real Device Names:** Instant peer discovery with actual device names.
+- **Smart Auto-Sorting:** Automatically organizes received files into Videos, Images, Audio, Documents, and Archives folders.
 
-### 📥 Download v1.2.0
-- **Android (Universal APK):** Download `Vegam.apk` from [Releases](../../releases)
-- **macOS (Apple Silicon & Intel):** Download `Vegam.dmg` from [Releases](../../releases)
+## Download Latest Release (v1.3.0)
+- Download the latest Android .apk and macOS .dmg from the **Releases** tab on this repository.
 
----
-*Created & Maintained by Avinash Chandrakar*
+## Build from Source
+1. Install Flutter SDK (3.x+) and Rust Toolchain (cargo).
+2. Run: flutter pub get
+3. Run: flutter build apk --release (or flutter build macos --release)
+
+## License
+MIT License — Built by **Avinash Labs** (@avinashlabs.io)
