@@ -440,12 +440,12 @@ class _VegamMainShellState extends State<VegamMainShell> {
   
   Future<void> _checkForUpdates({bool silent = false}) async {
     try {
-      final apiUrl = Uri.https('github.com', '/repos/avinashchandrakar310/Vegam/releases/latest');
+      final apiUrl = Uri.https(\github.com', '/repos/avinashchandrakar310/Vegam/releases/latest');
       final res = await http.get(apiUrl, headers: {'Accept': 'application/vnd.github+json'}).timeout(const Duration(seconds: 6));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         final latestTag = (data['tag_name'] ?? '').toString();
-        if (latestTag.isNotEmpty && latestTag != 'v1.4.1') {
+        if (latestTag.isNotEmpty && latestTag != 'v1.4.2') {
           if (!mounted) return;
           final fileName = Platform.isAndroid ? 'app-arm64-v8a-release.apk' : 'Vegam.dmg';
           final dlUrl = Uri.https('github.com', '/avinashchandrakar310/Vegam/releases/download/$latestTag/$fileName');
@@ -453,7 +453,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
             context: context,
             builder: (ctx) => AlertDialog(
               title: Text('⚡ Update Available ($latestTag)'),
-              content: Text('A newer version of Vegam ($latestTag) is ready. You are on v1.4.1.'),
+              content: Text('A newer version of Vegam ($latestTag) is ready. You are on v1.4.2.'),
               actions: [
                 TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Later')),
                 FilledButton.icon(
@@ -472,7 +472,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
             context: context,
             builder: (ctx) => AlertDialog(
               title: const Text('✅ Up to Date'),
-              content: const Text('You are running the latest version of Vegam (v1.4.1).'),
+              content: const Text('You are running the latest version of Vegam (v1.4.2).'),
               actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
             ),
           );
@@ -486,7 +486,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
   }
 
   Future<void> _openBugReport() async {
-    final issueUrl = Uri.https('github.com', '/avinashchandrakar310/Vegam/issues/new', {'title': 'Bug Report (v1.4.1)'});
+    final issueUrl = Uri.https('github.com', '/avinashchandrakar310/Vegam/issues/new', {'title': 'Bug Report (v1.4.2)'});
     await launcher.launchUrl(issueUrl, mode: launcher.LaunchMode.externalApplication);
   }
 
@@ -857,7 +857,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
               ListTile(
             leading: const Icon(Icons.system_update_rounded, color: Colors.teal),
             title: const Text('Check for Updates'),
-            subtitle: const Text('Current version: v1.4.1'),
+            subtitle: const Text('Current version: v1.4.2'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _checkForUpdates(silent: false),
           ),
