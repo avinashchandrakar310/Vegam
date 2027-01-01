@@ -12,7 +12,7 @@ const TRANSFER_PORT: u16 = 53318;
 const DISCOVERY_PORT: u16 = 53317;
 const MULTICAST_ADDR: Ipv4Addr = Ipv4Addr::new(224, 0, 0, 167);
 const PARALLEL_STREAMS: usize = 4;
-const DISK_BATCH_SIZE: usize = 4 * 1024 * 1024;
+const DISK_BATCH_SIZE: usize = 16 * 1024 * 1024;
 
 static PAUSE_FLAG: AtomicBool = AtomicBool::new(false);
 static CANCEL_FLAG: AtomicBool = AtomicBool::new(false);
@@ -392,8 +392,8 @@ fn tune_tcp_socket(stream: &TcpStream) {
     let _ = stream.set_read_timeout(None);
     let _ = stream.set_write_timeout(None);
     let sock_ref = socket2::SockRef::from(stream);
-    let _ = sock_ref.set_recv_buffer_size(16 * 1024 * 1024);
-    let _ = sock_ref.set_send_buffer_size(16 * 1024 * 1024);
+    let _ = sock_ref.set_recv_buffer_size(32 * 1024 * 1024);
+    let _ = sock_ref.set_send_buffer_size(32 * 1024 * 1024);
 }
 
 pub async fn receive_single_file(save_dir: String) -> Result<TransferResult> {
@@ -407,7 +407,7 @@ pub async fn receive_single_file(save_dir: String) -> Result<TransferResult> {
             Some(socket2::Protocol::TCP),
         )?;
         sock.set_reuse_address(true)?;
-        let _ = sock.set_recv_buffer_size(16 * 1024 * 1024);
+        let _ = sock.set_recv_buffer_size(32 * 1024 * 1024);
         let addr: SocketAddr = format!("0.0.0.0:{}", TRANSFER_PORT).parse()?;
         sock.bind(&addr.into())?;
         sock.listen(32)?;
@@ -569,7 +569,7 @@ pub async fn send_file(target_ip: String, file_path: String) -> Result<TransferR
         LIVE_IS_RECEIVING.store(false, Ordering::Relaxed);
         LIVE_START_MS.store(now_millis(), Ordering::Relaxed);
 
-        let active_streams = if file_size < 8 * 1024 * 1024 {
+        let active_streams = if file_size < 16 * 1024 * 1024 {
             1
         } else {
             PARALLEL_STREAMS
