@@ -389,8 +389,8 @@ fn tune_tcp_socket(stream: &TcpStream) {
     let _ = stream.set_nodelay(true);
     let sock_ka = socket2::SockRef::from(stream);
     let _ = sock_ka.set_keepalive(true);
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(60)));
-    let _ = stream.set_write_timeout(Some(Duration::from_secs(60)));
+    let _ = stream.set_read_timeout(None);
+    let _ = stream.set_write_timeout(None);
     let sock_ref = socket2::SockRef::from(stream);
     let _ = sock_ref.set_recv_buffer_size(16 * 1024 * 1024);
     let _ = sock_ref.set_send_buffer_size(16 * 1024 * 1024);
@@ -448,6 +448,7 @@ pub async fn receive_single_file(save_dir: String) -> Result<TransferResult> {
             .write(true)
             .truncate(true)
             .open(&part_path)?;
+        let _ = std_file.set_len(total_file_size);
         let shared_file = Arc::new(std_file);
 
         ctrl.write_all(&[1u8])?;
