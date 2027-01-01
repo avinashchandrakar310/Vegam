@@ -198,7 +198,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
     _listenIncomingLoop();
     _scanOnce();
 
-    _radarTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+    _radarTimer = Timer.periodic(const Duration(seconds: 5), (_) { if (_isTransferring) return; if (_devices.isNotEmpty && DateTime.now().second % 30 >= 5) return;
       if (!_isTransferring && !_isReceivingNow && !_isScanning) _scanOnce();
     });
 
@@ -272,7 +272,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
   }
 
   Future<void> _scanOnce() async {
-    if (_isScanning) return;
+    if (_isScanning || _isTransferring) return;
     setState(() => _isScanning = true);
     try {
       final found = await scanDevices(timeoutSecs: BigInt.from(1));

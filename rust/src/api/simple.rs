@@ -12,7 +12,7 @@ const TRANSFER_PORT: u16 = 53318;
 const DISCOVERY_PORT: u16 = 53317;
 const MULTICAST_ADDR: Ipv4Addr = Ipv4Addr::new(224, 0, 0, 167);
 const PARALLEL_STREAMS: usize = 4;
-const DISK_BATCH_SIZE: usize = 16 * 1024 * 1024;
+const DISK_BATCH_SIZE: usize = 8 * 1024 * 1024;
 
 static PAUSE_FLAG: AtomicBool = AtomicBool::new(false);
 static CANCEL_FLAG: AtomicBool = AtomicBool::new(false);
@@ -392,8 +392,8 @@ fn tune_tcp_socket(stream: &TcpStream) {
     let _ = stream.set_read_timeout(None);
     let _ = stream.set_write_timeout(None);
     let sock_ref = socket2::SockRef::from(stream);
-    let _ = sock_ref.set_recv_buffer_size(32 * 1024 * 1024);
-    let _ = sock_ref.set_send_buffer_size(32 * 1024 * 1024);
+    let _ = sock_ref.set_recv_buffer_size(8 * 1024 * 1024);
+    let _ = sock_ref.set_send_buffer_size(8 * 1024 * 1024);
 }
 
 pub async fn receive_single_file(save_dir: String) -> Result<TransferResult> {
@@ -407,7 +407,7 @@ pub async fn receive_single_file(save_dir: String) -> Result<TransferResult> {
             Some(socket2::Protocol::TCP),
         )?;
         sock.set_reuse_address(true)?;
-        let _ = sock.set_recv_buffer_size(32 * 1024 * 1024);
+        let _ = sock.set_recv_buffer_size(8 * 1024 * 1024);
         let addr: SocketAddr = format!("0.0.0.0:{}", TRANSFER_PORT).parse()?;
         sock.bind(&addr.into())?;
         sock.listen(32)?;
@@ -546,7 +546,17 @@ pub async fn send_file(target_ip: String, file_path: String) -> Result<TransferR
 
     tokio::task::spawn_blocking(move || -> Result<TransferResult> {
         let remote_addr: SocketAddr = format!("{}:{}", target_ip, TRANSFER_PORT).parse()?;
-        let mut ctrl = TcpStream::connect_timeout(&remote_addr, Duration::from_secs(8))?;
+        let mut ctrl = {
+            let mut connected = None;
+            for _ in 0..5 {
+                if let Ok(st) = TcpStream::connect_timeout(&remote_addr, Duration::from_secs(30)) {
+                    connected = Some(st);
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(250));
+            }
+            connected.ok_or_else(|| anyhow!("Unable to reach device (check Wi-Fi/Hotspot)"))?
+        };
         tune_tcp_socket(&ctrl);
         register_socket(&ctrl);
 
@@ -604,7 +614,17 @@ pub async fn send_file(target_ip: String, file_path: String) -> Result<TransferR
             let sent_clone = total_sent.clone();
 
             workers.push(std::thread::spawn(move || -> Result<()> {
-                let mut stream = TcpStream::connect_timeout(&addr_copy, Duration::from_secs(8))?;
+                let mut stream = {
+                    let mut connected = None;
+                    for _ in 0..5 {
+                        if let Ok(st) = TcpStream::connect_timeout(&addr_copy, Duration::from_secs(30)) {
+                            connected = Some(st);
+                            break;
+                        }
+                        std::thread::sleep(Duration::from_millis(250));
+                    }
+                    connected.ok_or_else(|| anyhow!("Stream handshake failed"))?
+                };
                 tune_tcp_socket(&stream);
                 register_socket(&stream);
 
