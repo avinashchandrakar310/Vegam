@@ -16,7 +16,7 @@ A fast, private, and bloat-free alternative to **AirDrop, Google Quick Share, SH
 
 ---
 
-## 📦 Download Latest Release (v1.3.0)
+## 📦 Download Latest Release (v1.4.2)
 Get the ready-to-install binaries from the **[Releases](../../releases)** tab:
 - **Android:** Download the latest `.apk`
 - **macOS:** Download the latest `.dmg` (Apple Silicon & Intel)
