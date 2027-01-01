@@ -44,7 +44,7 @@ class VegamApp extends StatefulWidget {
 }
 
 class _VegamAppState extends State<VegamApp> {
-  AppThemeOption _themeOption = AppThemeOption.amoled;
+  AppThemeOption _themeOption = AppThemeOption.system;
 
   ThemeMode get _themeMode {
     if (_themeOption == AppThemeOption.system) return ThemeMode.system;
@@ -55,7 +55,7 @@ class _VegamAppState extends State<VegamApp> {
   
   @override
   Widget build(BuildContext context) {
-    final isAmoled = _themeOption == AppThemeOption.amoled;
+    final isAmoled = _themeOption == AppThemeOption.system;
     return MaterialApp(
       title: 'Vegam',
       debugShowCheckedModeBanner: false,
@@ -445,7 +445,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         final latestTag = (data['tag_name'] ?? '').toString();
-        if (latestTag.isNotEmpty && latestTag != 'v1.4.0') {
+        if (latestTag.isNotEmpty && latestTag != 'v1.4.1') {
           if (!mounted) return;
           final fileName = Platform.isAndroid ? 'app-arm64-v8a-release.apk' : 'Vegam.dmg';
           final dlUrl = Uri.https('github.com', '/avinashchandrakar310/Vegam/releases/download/$latestTag/$fileName');
@@ -453,7 +453,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
             context: context,
             builder: (ctx) => AlertDialog(
               title: Text('⚡ Update Available ($latestTag)'),
-              content: Text('A newer version of Vegam ($latestTag) is ready. You are on v1.4.0.'),
+              content: Text('A newer version of Vegam ($latestTag) is ready. You are on v1.4.1.'),
               actions: [
                 TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Later')),
                 FilledButton.icon(
@@ -472,7 +472,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
             context: context,
             builder: (ctx) => AlertDialog(
               title: const Text('✅ Up to Date'),
-              content: const Text('You are running the latest version of Vegam (v1.4.0).'),
+              content: const Text('You are running the latest version of Vegam (v1.4.1).'),
               actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
             ),
           );
@@ -486,7 +486,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
   }
 
   Future<void> _openBugReport() async {
-    final issueUrl = Uri.https('github.com', '/avinashchandrakar310/Vegam/issues/new', {'title': 'Bug Report (v1.4.0)'});
+    final issueUrl = Uri.https('github.com', '/avinashchandrakar310/Vegam/issues/new', {'title': 'Bug Report (v1.4.1)'});
     await launcher.launchUrl(issueUrl, mode: launcher.LaunchMode.externalApplication);
   }
 
@@ -857,7 +857,7 @@ class _VegamMainShellState extends State<VegamMainShell> {
               ListTile(
             leading: const Icon(Icons.system_update_rounded, color: Colors.teal),
             title: const Text('Check for Updates'),
-            subtitle: const Text('Current version: v1.4.0'),
+            subtitle: const Text('Current version: v1.4.1'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _checkForUpdates(silent: false),
           ),
